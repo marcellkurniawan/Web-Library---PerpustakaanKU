@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Peminjaman — WebLibrary Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="admin-shell">
+        <div id="admin-sidebar-container"></div>
+
+        <div class="admin-main-wrapper">
+            <div id="admin-topbar-container"></div>
+
+            <main class="admin-content">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div class="btn-group flex-wrap" id="adminLoanFilter">
+                        <button class="btn btn-forest btn-sm px-3"
+                            onclick="setAdminLoanFilter('Semua', this)">Semua</button>
+                        <button class="btn btn-outline-classic btn-sm px-3"
+                            onclick="setAdminLoanFilter('Menunggu Persetujuan', this)">Menunggu Persetujuan</button>
+                        <button class="btn btn-outline-classic btn-sm px-3"
+                            onclick="setAdminLoanFilter('Disetujui', this)">Dipinjam (Aktif)</button>
+                        <button class="btn btn-outline-classic btn-sm px-3"
+                            onclick="setAdminLoanFilter('Terlambat', this)">Terlambat</button>
+                        <button class="btn btn-outline-classic btn-sm px-3"
+                            onclick="setAdminLoanFilter('Dikembalikan', this)">Dikembalikan</button>
+                    </div>
+
+                    <input type="text" id="loanSearchInput" class="form-control form-control-sm"
+                        style="max-width: 260px;" placeholder="Cari ID, nama peminjam, buku..."
+                        oninput="renderAdminLoans()">
+                </div>
+
+                <div class="admin-panel-card">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="admin-table-head">
+                                <tr class="small text-uppercase text-muted">
+                                    <th class="ps-4 py-3">ID Transaksi</th>
+                                    <th class="py-3">Peminjam</th>
+                                    <th class="py-3">Judul Buku</th>
+                                    <th class="py-3">Jadwal Pinjam</th>
+                                    <th class="py-3">Status</th>
+                                    <th class="pe-4 py-3 text-end">Kontrol Akses</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminLoansTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let loanStatusFilter = 'Semua';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAdminLayout('peminjaman', 'Kelola Data Peminjaman');
+            renderAdminLoans();
+        });
+
+        function setAdminLoanFilter(status, btn) {
+            loanStatusFilter = status;
+            document.querySelectorAll('#adminLoanFilter button').forEach(b => b.className = 'btn btn-outline-classic btn-sm px-3');
+            btn.className = 'btn btn-forest btn-sm px-3';
+            renderAdminLoans();
+        }
+
+        function renderAdminLoans() {
+            const q = document.getElementById('loanSearchInput').value.trim().toLowerCase();
+            let loans = DB.getLoans();
+
+            if (loanStatusFilter !== 'Semua') {
+                loans = loans.filter(l => l.status === loanStatusFilter);
+            }
+            if (q) {
+                loans = loans.filter(l =>
+                    l.id.toLowerCase().includes(q) ||
+                    l.userName.toLowerCase().includes(q) ||
+                    l.bookTitle.toLowerCase().includes(q)
+                );
+            }
+
+            const tbody = document.getElementById('adminLoansTableBody');
+            if (loans.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Tidak ada data peminjaman pada kategori ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = loans.map(loan => {
+                let actionHTML = '';
+                if (loan.status === 'Menunggu Persetujuan') {
+                    actionHTML = `
+            <div class="d-inline-flex gap-1">
+              <button class="btn btn-success btn-sm" onclick="updateLoanStatus('${loan.id}', 'Disetujui')">
+                <i class="bi bi-unlock me-1"></i>Terima
+              </button>
+              <button class="btn btn-outline-danger btn-sm" onclick="updateLoanStatus('${loan.id}', 'Ditolak')">
+                Tolak
+              </button>
+            </div>
+          `;
+                } else if (loan.status === 'Disetujui' || loan.status === 'Terlambat') {
+                    actionHTML = `
+            <button class="btn btn-outline-classic btn-sm" onclick="updateLoanStatus('${loan.id}', 'Dikembalikan')">
+              <i class="bi bi-lock me-1"></i>Tandai Dikembalikan
+            </button>
+          `;
+                } else {
+                    actionHTML = `<span class="small text-muted">Selesai</span>`;
+                }
+
+                return `
+          <tr>
+            <td class="ps-4 fw-semibold small text-muted">${loan.id}</td>
+            <td class="fw-medium">${loan.userName}</td>
+            <td class="fw-semibold text-dark">${loan.bookTitle}</td>
+            <td class="small">
+              <div>Pinjam: ${loan.borrowDate}</div>
+              <div class="text-muted">Kembali: ${loan.returnDate}</div>
+            </td>
+            <td>${getStatusBadgeHTML(loan.status)}</td>
+            <td class="pe-4 text-end">${actionHTML}</td>
+          </tr>
+        `;
+            }).join('');
+        }
+
+        function updateLoanStatus(loanId, newStatus) {
+            const loans = DB.getLoans();
+            const idx = loans.findIndex(l => l.id === loanId);
+            if (idx === -1) return;
+
+            const prevStatus = loans[idx].status;
+            loans[idx].status = newStatus;
+
+            if (newStatus === 'Dikembalikan') {
+                loans[idx].actualReturnDate = new Date().toISOString().split('T')[0];
+            }
+
+            // Kembalikan stok jika ditolak atau dikembalikan dari status aktif
+            if ((newStatus === 'Ditolak' && prevStatus === 'Menunggu Persetujuan') ||
+                (newStatus === 'Dikembalikan' && (prevStatus === 'Disetujui' || prevStatus === 'Terlambat'))) {
+                const books = DB.getBooks();
+                const bIdx = books.findIndex(b => b.id === loans[idx].bookId);
+                if (bIdx !== -1) {
+                    books[bIdx].stock += 1;
+                    DB.saveBooks(books);
+                }
+            }
+
+            DB.saveLoans(loans);
+            renderAdminLoans();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin — WebLibrary</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="admin-shell">
+        <div id="admin-sidebar-container"></div>
+
+        <div class="admin-main-wrapper">
+            <div id="admin-topbar-container"></div>
+
+            <main class="admin-content">
+                <!-- 3 Stat Cards sesuai Wireframe -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card-admin">
+                            <div class="stat-icon-box"
+                                style="background-color: var(--accent-forest-soft); color: var(--accent-forest);">
+                                <i class="bi bi-journal-richtext"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-medium">Total Buku</div>
+                                <div class="h3 font-serif fw-bold mb-0" id="statTotalBooks">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="stat-card-admin">
+                            <div class="stat-icon-box bg-primary-subtle text-primary">
+                                <i class="bi bi-book-half"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-medium">Total Peminjam Aktif</div>
+                                <div class="h3 font-serif fw-bold mb-0" id="statActiveLoans">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="stat-card-admin">
+                            <div class="stat-icon-box bg-warning-subtle text-warning-emphasis">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-medium">Pending Approval</div>
+                                <div class="h3 font-serif fw-bold mb-0" id="statPendingLoans">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Peminjaman Terbaru sesuai Wireframe -->
+                <div class="admin-panel-card">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center"
+                        style="border-color: var(--border-hairline) !important;">
+                        <div>
+                            <h2 class="h5 font-serif fw-bold mb-0">Data Peminjaman Terbaru</h2>
+                            <p class="text-muted small mb-0">Setujui atau tolak permintaan peminjaman untuk membuka
+                                akses baca anggota.</p>
+                        </div>
+                        <a href="admin-peminjaman.html" class="btn btn-outline-classic btn-sm">Lihat Semua</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="admin-table-head">
+                                <tr class="small text-uppercase text-muted">
+                                    <th class="ps-4 py-3">ID Transaksi</th>
+                                    <th class="py-3">Nama Pengguna</th>
+                                    <th class="py-3">Judul Buku</th>
+                                    <th class="py-3">Tanggal Pinjam</th>
+                                    <th class="py-3">Status</th>
+                                    <th class="pe-4 py-3 text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentLoansTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAdminLayout('dashboard', 'Dashboard');
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            const books = DB.getBooks();
+            const loans = DB.getLoans();
+
+            document.getElementById('statTotalBooks').textContent = books.length;
+            document.getElementById('statActiveLoans').textContent = loans.filter(l => l.status === 'Disetujui').length;
+            document.getElementById('statPendingLoans').textContent = loans.filter(l => l.status === 'Menunggu Persetujuan').length;
+
+            const tbody = document.getElementById('recentLoansTableBody');
+            const recent = loans.slice(0, 8);
+
+            if (recent.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada transaksi peminjaman.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = recent.map(loan => `
+        <tr>
+          <td class="ps-4 fw-semibold small text-muted">${loan.id}</td>
+          <td class="fw-medium">${loan.userName}</td>
+          <td>
+            <div class="fw-semibold text-dark">${loan.bookTitle}</div>
+            <small class="text-muted">Batas kembali: ${loan.returnDate}</small>
+          </td>
+          <td class="small">${loan.borrowDate}</td>
+          <td>${getStatusBadgeHTML(loan.status)}</td>
+          <td class="pe-4 text-end">
+            ${loan.status === 'Menunggu Persetujuan' ? `
+              <div class="d-inline-flex gap-1">
+                <button class="btn btn-success btn-sm px-2" onclick="quickApproveLoan('${loan.id}', true)" title="Setujui & Buka Bacaan">
+                  <i class="bi bi-check-lg"></i> Terima
+                </button>
+                <button class="btn btn-outline-danger btn-sm px-2" onclick="quickApproveLoan('${loan.id}', false)" title="Tolak Pengajuan">
+                  <i class="bi bi-x-lg"></i> Tolak
+                </button>
+              </div>
+            ` : `<span class="text-muted small">—</span>`}
+          </td>
+        </tr>
+      `).join('');
+        }
+
+        function quickApproveLoan(loanId, isApproved) {
+            const loans = DB.getLoans();
+            const idx = loans.findIndex(l => l.id === loanId);
+            if (idx === -1) return;
+
+            if (isApproved) {
+                loans[idx].status = 'Disetujui';
+            } else {
+                loans[idx].status = 'Ditolak';
+                // Kembalikan stok buku jika ditolak
+                const books = DB.getBooks();
+                const bIdx = books.findIndex(b => b.id === loans[idx].bookId);
+                if (bIdx !== -1) {
+                    books[bIdx].stock += 1;
+                    DB.saveBooks(books);
+                }
+            }
+
+            DB.saveLoans(loans);
+            loadDashboardData();
+        }
+    </script>
+</body>
+
+</html>

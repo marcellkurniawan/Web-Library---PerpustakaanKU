@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Buku — WebLibrary Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="admin-shell">
+        <div id="admin-sidebar-container"></div>
+
+        <div class="admin-main-wrapper">
+            <div id="admin-topbar-container"></div>
+
+            <main class="admin-content">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div class="input-group" style="max-width: 340px;">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="adminBookSearch" class="form-control"
+                            placeholder="Cari judul, penulis, ISBN..." oninput="renderAdminBooks()">
+                    </div>
+                    <button class="btn btn-forest" onclick="openBookFormModal()">
+                        <i class="bi bi-plus-lg me-1"></i>Tambah Buku Baru
+                    </button>
+                </div>
+
+                <div class="admin-panel-card">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="admin-table-head">
+                                <tr class="small text-uppercase text-muted">
+                                    <th class="ps-4 py-3">Buku</th>
+                                    <th class="py-3">Kategori</th>
+                                    <th class="py-3">Stok Lisensi</th>
+                                    <th class="py-3 text-center">Rekomendasi</th>
+                                    <th class="pe-4 py-3 text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminBooksTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Buku + Konten Bab Bacaan -->
+    <div class="modal fade" id="bookFormModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title font-serif fw-bold" id="bookModalTitle">Tambah Buku Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="bookCrudForm" onsubmit="saveBookData(event)">
+                        <input type="hidden" id="editBookId">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold">Judul Buku</label>
+                                <input type="text" id="bookTitle" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">ISBN</label>
+                                <input type="text" id="bookIsbn" class="form-control" placeholder="978-602-..."
+                                    required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Penulis</label>
+                                <input type="text" id="bookAuthor" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Kategori</label>
+                                <input type="text" id="bookCategory" class="form-control"
+                                    placeholder="Contoh: Teknologi & Pemrograman" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Tahun</label>
+                                <input type="number" id="bookYear" class="form-control" value="2026" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Stok Lisensi</label>
+                                <input type="number" id="bookStock" class="form-control" min="0" value="3" required>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold">URL Gambar Sampul (Cover)</label>
+                                <input type="url" id="bookCover" class="form-control" placeholder="https://..."
+                                    required>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="bookRecommended">
+                                    <label class="form-check-label small fw-semibold" for="bookRecommended">Tampilkan di
+                                        bagian Rekomendasi Buku (Beranda)</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Sinopsis Buku</label>
+                                <textarea id="bookSynopsis" class="form-control" rows="2" required></textarea>
+                            </div>
+
+                            <!-- Konten Bacaan E-Reader -->
+                            <div class="col-12 mt-4 pt-3 border-top">
+                                <h6 class="font-serif fw-bold mb-1">Konten Bacaan E-Reader (Bab 1 & Bab 2)</h6>
+                                <p class="text-muted small mb-3">Teks ini akan terbuka bagi anggota yang peminjamannya
+                                    sudah disetujui.</p>
+
+                                <div class="p-3 rounded-3 mb-3" style="background-color: var(--bg-paper);">
+                                    <label class="form-label small fw-semibold">Judul Bab 1</label>
+                                    <input type="text" id="ch1Title" class="form-control form-control-sm mb-2"
+                                        value="Bab 1: Pendahuluan" required>
+                                    <label class="form-label small fw-semibold">Isi Bacaan Bab 1</label>
+                                    <textarea id="ch1Content" class="form-control form-control-sm" rows="4"
+                                        placeholder="Ketik isi bab pertama di sini..." required></textarea>
+                                </div>
+
+                                <div class="p-3 rounded-3" style="background-color: var(--bg-paper);">
+                                    <label class="form-label small fw-semibold">Judul Bab 2 (Opsional)</label>
+                                    <input type="text" id="ch2Title" class="form-control form-control-sm mb-2"
+                                        placeholder="Bab 2: Pembahasan Utama">
+                                    <label class="form-label small fw-semibold">Isi Bacaan Bab 2</label>
+                                    <textarea id="ch2Content" class="form-control form-control-sm" rows="3"
+                                        placeholder="Ketik isi bab kedua di sini..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-outline-classic" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-forest px-4">Simpan Buku</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAdminLayout('buku', 'Manajemen Buku & Rekomendasi');
+            renderAdminBooks();
+        });
+
+        function renderAdminBooks() {
+            const q = document.getElementById('adminBookSearch').value.trim().toLowerCase();
+            const books = DB.getBooks().filter(b =>
+                !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.isbn.toLowerCase().includes(q)
+            );
+
+            const tbody = document.getElementById('adminBooksTableBody');
+            if (books.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">Data buku tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = books.map(book => `
+        <tr>
+          <td class="ps-4">
+            <div class="d-flex align-items-center gap-3 py-1">
+              <img src="${book.cover}" alt="${book.title}" class="rounded-2" style="width: 42px; height: 58px; object-fit: cover;">
+              <div>
+                <div class="fw-bold text-dark">${book.title}</div>
+                <div class="small text-muted">${book.author} &bull; ISBN: ${book.isbn}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="category-badge mb-0">${book.category}</span></td>
+          <td class="fw-semibold">${book.stock} lisensi</td>
+          <td class="text-center">
+            <div class="form-check form-switch d-inline-block">
+              <input class="form-check-input" type="checkbox" ${book.isRecommended ? 'checked' : ''} onchange="toggleBookRecommendation(${book.id})">
+            </div>
+          </td>
+          <td class="pe-4 text-end">
+            <div class="d-inline-flex gap-1">
+              <button class="btn btn-outline-classic btn-sm" onclick="openEReader(${book.id})" title="Pratinjau E-Reader">
+                <i class="bi bi-book"></i>
+              </button>
+              <button class="btn btn-outline-classic btn-sm" onclick="openBookFormModal(${book.id})" title="Edit Buku">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteBook(${book.id})" title="Hapus Buku">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+        }
+
+        function toggleBookRecommendation(bookId) {
+            const books = DB.getBooks();
+            const idx = books.findIndex(b => b.id === bookId);
+            if (idx !== -1) {
+                books[idx].isRecommended = !books[idx].isRecommended;
+                DB.saveBooks(books);
+            }
+        }
+
+        function openBookFormModal(bookId = null) {
+            document.getElementById('bookCrudForm').reset();
+            document.getElementById('editBookId').value = bookId || '';
+
+            if (bookId) {
+                const book = DB.getBookById(bookId);
+                document.getElementById('bookModalTitle').textContent = 'Edit Data Buku';
+                document.getElementById('bookTitle').value = book.title;
+                document.getElementById('bookIsbn').value = book.isbn;
+                document.getElementById('bookAuthor').value = book.author;
+                document.getElementById('bookCategory').value = book.category;
+                document.getElementById('bookYear').value = book.year;
+                document.getElementById('bookStock').value = book.stock;
+                document.getElementById('bookCover').value = book.cover;
+                document.getElementById('bookRecommended').checked = !!book.isRecommended;
+                document.getElementById('bookSynopsis').value = book.synopsis;
+
+                const ch = book.chapters || [];
+                document.getElementById('ch1Title').value = ch[0]?.title || 'Bab 1: Pendahuluan';
+                document.getElementById('ch1Content').value = ch[0]?.content || book.synopsis;
+                document.getElementById('ch2Title').value = ch[1]?.title || '';
+                document.getElementById('ch2Content').value = ch[1]?.content || '';
+            } else {
+                document.getElementById('bookModalTitle').textContent = 'Tambah Buku Baru';
+                document.getElementById('bookCover').value = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80';
+            }
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('bookFormModal')).show();
+        }
+
+        function saveBookData(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editBookId').value;
+            const chapters = [
+                {
+                    title: document.getElementById('ch1Title').value.trim(),
+                    content: document.getElementById('ch1Content').value.trim()
+                }
+            ];
+            const ch2Title = document.getElementById('ch2Title').value.trim();
+            const ch2Content = document.getElementById('ch2Content').value.trim();
+            if (ch2Title && ch2Content) {
+                chapters.push({ title: ch2Title, content: ch2Content });
+            }
+
+            const payload = {
+                id: editId ? Number(editId) : Date.now(),
+                title: document.getElementById('bookTitle').value.trim(),
+                isbn: document.getElementById('bookIsbn').value.trim(),
+                author: document.getElementById('bookAuthor').value.trim(),
+                category: document.getElementById('bookCategory').value.trim(),
+                year: Number(document.getElementById('bookYear').value),
+                stock: Number(document.getElementById('bookStock').value),
+                cover: document.getElementById('bookCover').value.trim(),
+                isRecommended: document.getElementById('bookRecommended').checked,
+                synopsis: document.getElementById('bookSynopsis').value.trim(),
+                chapters
+            };
+
+            const books = DB.getBooks();
+            if (editId) {
+                const idx = books.findIndex(b => b.id === Number(editId));
+                if (idx !== -1) books[idx] = payload;
+            } else {
+                books.unshift(payload);
+            }
+
+            DB.saveBooks(books);
+            bootstrap.Modal.getInstance(document.getElementById('bookFormModal')).hide();
+            renderAdminBooks();
+        }
+
+        function deleteBook(bookId) {
+            if (!confirm('Hapus buku ini dari katalog perpustakaan?')) return;
+            const books = DB.getBooks().filter(b => b.id !== bookId);
+            DB.saveBooks(books);
+            renderAdminBooks();
+        }
+    </script>
+</body>
+
+</html>
