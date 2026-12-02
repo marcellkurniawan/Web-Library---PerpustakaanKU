@@ -2,130 +2,130 @@
 <html lang="id">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Buku — WebLibrary</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Buku — WebLibrary</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-    <header id="global-navbar"></header>
+  <header id="global-navbar"></header>
 
-    <main class="container py-4">
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none"
-                        style="color: var(--accent-forest);">Beranda</a></li>
-                <li class="breadcrumb-item active" id="breadcrumbTitle">Detail Buku</li>
-            </ol>
-        </nav>
+  <main class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none"
+            style="color: var(--accent-forest);">Beranda</a></li>
+        <li class="breadcrumb-item active" id="breadcrumbTitle">Detail Buku</li>
+      </ol>
+    </nav>
 
-        <div id="bookDetailContainer"></div>
+    <div id="bookDetailContainer"></div>
 
-        <!-- Section Ulasan & Rating (Maksimal 1x per user) -->
-        <section class="mt-5 pt-4 border-top" style="border-color: var(--border-hairline) !important;">
-            <div class="row g-4">
-                <div class="col-lg-5">
-                    <div class="bg-white p-4 rounded-4 border" style="border-color: var(--border-hairline) !important;">
-                        <h4 class="font-serif h5 fw-bold mb-2">Tulis Ulasan Anda</h4>
-                        <div id="reviewEligibilityBox"></div>
-                    </div>
-                </div>
-
-                <div class="col-lg-7">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="font-serif h5 fw-bold mb-0">Ulasan Anggota (<span id="totalReviewCount">0</span>)
-                        </h4>
-                    </div>
-                    <div id="reviewsListContainer" class="d-flex flex-column gap-3"></div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="footer-library">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <div class="fw-semibold text-dark">WebLibrary &copy; 2026 — Sistem Perpustakaan Digital</div>
-            <div class="small">Akses literasi mudah, terstruktur, dan modern.</div>
+    <!-- Section Ulasan & Rating (Maksimal 1x per user) -->
+    <section class="mt-5 pt-4 border-top" style="border-color: var(--border-hairline) !important;">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="bg-white p-4 rounded-4 border" style="border-color: var(--border-hairline) !important;">
+            <h4 class="font-serif h5 fw-bold mb-2">Tulis Ulasan Anda</h4>
+            <div id="reviewEligibilityBox"></div>
+          </div>
         </div>
-    </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/app.js"></script>
-    <script>
-        let currentBookId = null;
-        let selectedRating = 5;
+        <div class="col-lg-7">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="font-serif h5 fw-bold mb-0">Ulasan Anggota (<span id="totalReviewCount">0</span>)
+            </h4>
+          </div>
+          <div id="reviewsListContainer" class="d-flex flex-column gap-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        document.addEventListener('DOMContentLoaded', () => {
-            renderNavbar('beranda');
-            const params = new URLSearchParams(window.location.search);
-            currentBookId = Number(params.get('id')) || 1;
-            renderBookDetail();
-            renderReviewSection();
-        });
+  <footer class="footer-library">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="fw-semibold text-dark">Marcellino Putra Kurniawan &copy; 2026</div>
+      <div class="small">Politeknik Elektronika Negeri Surabaya</div>
+    </div>
+  </footer>
 
-        function renderBookDetail() {
-            const book = DB.getBookById(currentBookId);
-            const container = document.getElementById('bookDetailContainer');
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentBookId = null;
+    let selectedRating = 5;
 
-            if (!book) {
-                container.innerHTML = `<div class="alert alert-warning">Buku tidak ditemukan. <a href="index.html">Kembali ke beranda</a></div>`;
-                return;
-            }
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('beranda');
+      const params = new URLSearchParams(window.location.search);
+      currentBookId = Number(params.get('id')) || 1;
+      renderBookDetail();
+      renderReviewSection();
+    });
 
-            document.title = `${book.title} — WebLibrary`;
-            document.getElementById('breadcrumbTitle').textContent = book.title;
-            const rating = getBookRating(book.id);
-            const outOfStock = book.stock <= 0;
-            const user = DB.getCurrentUser();
-            const access = user ? getUserBookAccess(user.id, book.id) : { canRead: false, state: 'guest' };
+    function renderBookDetail() {
+      const book = DB.getBookById(currentBookId);
+      const container = document.getElementById('bookDetailContainer');
 
-            // Tentukan tombol utama (Pinjam vs Menunggu ACC vs Baca Buku Sekarang)
-            let primaryActionHTML = '';
-            let accessNoticeHTML = '';
+      if (!book) {
+        container.innerHTML = `<div class="alert alert-warning">Buku tidak ditemukan. <a href="index.html">Kembali ke beranda</a></div>`;
+        return;
+      }
 
-            if (access.canRead) {
-                primaryActionHTML = `
+      document.title = `${book.title} — WebLibrary`;
+      document.getElementById('breadcrumbTitle').textContent = book.title;
+      const rating = getBookRating(book.id);
+      const outOfStock = book.stock <= 0;
+      const user = DB.getCurrentUser();
+      const access = user ? getUserBookAccess(user.id, book.id) : { canRead: false, state: 'guest' };
+
+      // Tentukan tombol utama (Pinjam vs Menunggu ACC vs Baca Buku Sekarang)
+      let primaryActionHTML = '';
+      let accessNoticeHTML = '';
+
+      if (access.canRead) {
+        primaryActionHTML = `
           <button class="btn btn-success px-4 py-2 fw-semibold" onclick="openEReader(${book.id})">
             <i class="bi bi-book-half me-2"></i>Baca Buku Sekarang (Terbuka)
           </button>
         `;
-                accessNoticeHTML = `
+        accessNoticeHTML = `
           <div class="alert alert-success py-2 px-3 small mb-4 d-inline-flex align-items-center gap-2">
             <i class="bi bi-unlock-fill"></i>
             <span>Akses baca aktif hingga <strong>${access.loan.returnDate}</strong>.</span>
           </div>
         `;
-            } else if (access.state === 'pending') {
-                primaryActionHTML = `
+      } else if (access.state === 'pending') {
+        primaryActionHTML = `
           <button class="btn btn-warning px-4 py-2 fw-semibold" disabled>
             <i class="bi bi-hourglass-split me-2"></i>Menunggu Persetujuan Admin
           </button>
         `;
-                accessNoticeHTML = `
+        accessNoticeHTML = `
           <div class="alert alert-warning py-2 px-3 small mb-4 d-inline-flex align-items-center gap-2">
             <i class="bi bi-lock-fill"></i>
             <span>Konten buku terkunci hingga pengajuan peminjaman disetujui Admin.</span>
           </div>
         `;
-            } else {
-                primaryActionHTML = `
+      } else {
+        primaryActionHTML = `
           <button class="btn btn-forest px-4 py-2" onclick="openBorrowModal(${book.id})" ${outOfStock ? 'disabled' : ''}>
             <i class="bi bi-bookmark-plus me-2"></i>${outOfStock ? 'Lisensi Sedang Penuh' : 'Pinjam untuk Membaca'}
           </button>
         `;
-                accessNoticeHTML = `
+        accessNoticeHTML = `
           <div class="p-2 px-3 rounded-3 small mb-4 d-inline-flex align-items-center gap-2" style="background-color: var(--bg-paper); border: 1px dashed var(--border-hairline);">
             <i class="bi bi-lock-fill text-muted"></i>
             <span class="text-muted">${access.state === 'overdue' ? 'Masa pinjam habis (Terlambat). Pinjam ulang untuk membuka akses baca.' : 'Konten buku terkunci. Ajukan peminjaman online untuk membuka fitur baca.'}</span>
           </div>
         `;
-            }
+      }
 
-            container.innerHTML = `
+      container.innerHTML = `
         <div class="bg-white p-4 p-md-5 rounded-4 border shadow-sm" style="border-color: var(--border-hairline) !important;">
           <div class="row g-4 g-lg-5 align-items-start">
             <div class="col-md-4 col-lg-3">
@@ -167,38 +167,38 @@
           </div>
         </div>
       `;
-        }
+    }
 
-        function renderReviewSection() {
-            const user = DB.getCurrentUser();
-            const eligibilityBox = document.getElementById('reviewEligibilityBox');
-            const allReviews = DB.getReviews().filter(r => r.bookId === currentBookId);
+    function renderReviewSection() {
+      const user = DB.getCurrentUser();
+      const eligibilityBox = document.getElementById('reviewEligibilityBox');
+      const allReviews = DB.getReviews().filter(r => r.bookId === currentBookId);
 
-            document.getElementById('totalReviewCount').textContent = allReviews.length;
+      document.getElementById('totalReviewCount').textContent = allReviews.length;
 
-            const check = getReviewEligibility(user ? user.id : null, currentBookId);
+      const check = getReviewEligibility(user ? user.id : null, currentBookId);
 
-            if (check.reason === 'not_logged_in') {
-                eligibilityBox.innerHTML = `
+      if (check.reason === 'not_logged_in') {
+        eligibilityBox.innerHTML = `
           <p class="text-muted small mb-3">Silakan masuk ke akun anggota terlebih dahulu untuk memberikan ulasan.</p>
           <button class="btn btn-forest btn-sm" onclick="openAuthModal('login')">Masuk untuk Mengulas</button>
         `;
-            } else if (check.reason === 'already_reviewed') {
-                eligibilityBox.innerHTML = `
+      } else if (check.reason === 'already_reviewed') {
+        eligibilityBox.innerHTML = `
           <div class="p-3 rounded-3 small" style="background-color: var(--accent-forest-soft); color: var(--accent-forest); border: 1px solid rgba(27,67,50,0.2);">
             <i class="bi bi-check-circle-fill me-1"></i>
             <strong>Terima kasih!</strong> Anda sudah pernah memberikan ulasan untuk buku ini (batas 1 ulasan per anggota).
           </div>
         `;
-            } else if (check.reason === 'never_borrowed') {
-                eligibilityBox.innerHTML = `
+      } else if (check.reason === 'never_borrowed') {
+        eligibilityBox.innerHTML = `
           <div class="p-3 rounded-3 small" style="background-color: var(--bg-paper); border: 1px dashed var(--border-hairline);">
             <i class="bi bi-lock me-1 text-warning"></i>
             Ulasan hanya terbuka bagi anggota yang peminjamannya <strong>sudah disetujui atau telah selesai dibaca</strong>.
           </div>
         `;
-            } else {
-                eligibilityBox.innerHTML = `
+      } else {
+        eligibilityBox.innerHTML = `
           <p class="text-muted small mb-3">Bagikan pengalaman membaca Anda sebagai <strong>${user.name}</strong> (hanya dapat dikirim 1 kali).</p>
           <form onsubmit="submitBookReview(event)">
             <div class="mb-3">
@@ -216,19 +216,19 @@
             <button type="submit" class="btn btn-forest w-100">Kirim Ulasan</button>
           </form>
         `;
-            }
+      }
 
-            const listContainer = document.getElementById('reviewsListContainer');
-            if (allReviews.length === 0) {
-                listContainer.innerHTML = `
+      const listContainer = document.getElementById('reviewsListContainer');
+      if (allReviews.length === 0) {
+        listContainer.innerHTML = `
           <div class="bg-white p-4 rounded-4 border text-center text-muted small">
             Belum ada ulasan untuk buku ini.
           </div>
         `;
-                return;
-            }
+        return;
+      }
 
-            listContainer.innerHTML = allReviews.map(rev => `
+      listContainer.innerHTML = allReviews.map(rev => `
         <div class="bg-white p-4 rounded-4 border" style="border-color: var(--border-hairline) !important;">
           <div class="d-flex justify-content-between align-items-start mb-2">
             <div class="d-flex align-items-center gap-2">
@@ -248,38 +248,38 @@
           <p class="mb-0 small text-secondary">${rev.comment}</p>
         </div>
       `).join('');
-        }
+    }
 
-        function setStarRating(val) {
-            selectedRating = val;
-            document.querySelectorAll('#starPicker i').forEach((star, idx) => {
-                star.classList.toggle('active', idx < val);
-            });
-        }
+    function setStarRating(val) {
+      selectedRating = val;
+      document.querySelectorAll('#starPicker i').forEach((star, idx) => {
+        star.classList.toggle('active', idx < val);
+      });
+    }
 
-        function submitBookReview(e) {
-            e.preventDefault();
-            const user = DB.getCurrentUser();
-            if (!user || !getReviewEligibility(user.id, currentBookId).allowed) return;
+    function submitBookReview(e) {
+      e.preventDefault();
+      const user = DB.getCurrentUser();
+      if (!user || !getReviewEligibility(user.id, currentBookId).allowed) return;
 
-            const comment = document.getElementById('reviewComment').value.trim();
-            const reviews = DB.getReviews();
+      const comment = document.getElementById('reviewComment').value.trim();
+      const reviews = DB.getReviews();
 
-            reviews.unshift({
-                id: Date.now(),
-                bookId: currentBookId,
-                userId: user.id,
-                userName: user.name,
-                rating: selectedRating,
-                comment,
-                date: new Date().toISOString().split('T')[0]
-            });
+      reviews.unshift({
+        id: Date.now(),
+        bookId: currentBookId,
+        userId: user.id,
+        userName: user.name,
+        rating: selectedRating,
+        comment,
+        date: new Date().toISOString().split('T')[0]
+      });
 
-            DB.saveReviews(reviews);
-            renderBookDetail();
-            renderReviewSection();
-        }
-    </script>
+      DB.saveReviews(reviews);
+      renderBookDetail();
+      renderReviewSection();
+    }
+  </script>
 </body>
 
 </html>

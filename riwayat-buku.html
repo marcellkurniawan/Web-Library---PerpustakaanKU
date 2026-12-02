@@ -2,72 +2,71 @@
 <html lang="id">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Peminjaman — WebLibrary</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Peminjaman — WebLibrary</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-    <header id="global-navbar"></header>
+  <header id="global-navbar"></header>
 
-    <main class="container py-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
-            <div>
-                <h1 class="font-serif h3 fw-bold mb-1">Riwayat Peminjaman & Rak Baca</h1>
-                <p class="text-muted mb-0">Buku yang telah disetujui Admin dapat langsung dibaca di sini hingga masa
-                    pinjam berakhir.</p>
-            </div>
-            <div class="btn-group flex-wrap" role="group" id="loanFilterGroup">
-                <button type="button" class="btn btn-forest btn-sm px-3"
-                    onclick="filterLoans('Semua', this)">Semua</button>
-                <button type="button" class="btn btn-outline-classic btn-sm px-3"
-                    onclick="filterLoans('Menunggu Persetujuan', this)">Menunggu ACC</button>
-                <button type="button" class="btn btn-outline-classic btn-sm px-3"
-                    onclick="filterLoans('Disetujui', this)">Aktif (Bisa Dibaca)</button>
-                <button type="button" class="btn btn-outline-classic btn-sm px-3"
-                    onclick="filterLoans('Dikembalikan', this)">Dikembalikan</button>
-            </div>
-        </div>
+  <main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+      <div>
+        <h1 class="font-serif h3 fw-bold mb-1">Riwayat Peminjaman & Rak Baca</h1>
+        <p class="text-muted mb-0">Buku yang telah disetujui Admin dapat langsung dibaca di sini hingga masa
+          pinjam berakhir.</p>
+      </div>
+      <div class="btn-group flex-wrap" role="group" id="loanFilterGroup">
+        <button type="button" class="btn btn-forest btn-sm px-3" onclick="filterLoans('Semua', this)">Semua</button>
+        <button type="button" class="btn btn-outline-classic btn-sm px-3"
+          onclick="filterLoans('Menunggu Persetujuan', this)">Menunggu ACC</button>
+        <button type="button" class="btn btn-outline-classic btn-sm px-3" onclick="filterLoans('Disetujui', this)">Aktif
+          (Bisa Dibaca)</button>
+        <button type="button" class="btn btn-outline-classic btn-sm px-3"
+          onclick="filterLoans('Dikembalikan', this)">Dikembalikan</button>
+      </div>
+    </div>
 
-        <div id="loanHistoryContainer"></div>
-    </main>
+    <div id="loanHistoryContainer"></div>
+  </main>
 
-    <footer class="footer-library">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <div class="fw-semibold text-dark">WebLibrary &copy; 2026 — Sistem Perpustakaan Digital</div>
-            <div class="small">Akses literasi mudah, terstruktur, dan modern.</div>
-        </div>
-    </footer>
+  <footer class="footer-library">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="fw-semibold text-dark">Marcellino Putra Kurniawan &copy; 2026</div>
+      <div class="small">Politeknik Elektronika Negeri Surabaya</div>
+    </div>
+  </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/app.js"></script>
-    <script>
-        let currentFilter = 'Semua';
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentFilter = 'Semua';
 
-        document.addEventListener('DOMContentLoaded', () => {
-            renderNavbar('riwayat');
-            renderLoanHistory();
-        });
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavbar('riwayat');
+      renderLoanHistory();
+    });
 
-        function filterLoans(status, btn) {
-            currentFilter = status;
-            document.querySelectorAll('#loanFilterGroup button').forEach(b => {
-                b.className = 'btn btn-outline-classic btn-sm px-3';
-            });
-            btn.className = 'btn btn-forest btn-sm px-3';
-            renderLoanHistory();
-        }
+    function filterLoans(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('#loanFilterGroup button').forEach(b => {
+        b.className = 'btn btn-outline-classic btn-sm px-3';
+      });
+      btn.className = 'btn btn-forest btn-sm px-3';
+      renderLoanHistory();
+    }
 
-        function renderLoanHistory() {
-            const user = DB.getCurrentUser();
-            const container = document.getElementById('loanHistoryContainer');
+    function renderLoanHistory() {
+      const user = DB.getCurrentUser();
+      const container = document.getElementById('loanHistoryContainer');
 
-            if (!user) {
-                container.innerHTML = `
+      if (!user) {
+        container.innerHTML = `
           <div class="bg-white p-5 rounded-4 border text-center">
             <i class="bi bi-person-lock display-4 text-muted"></i>
             <h5 class="font-serif mt-3">Anda Belum Masuk</h5>
@@ -75,16 +74,16 @@
             <button class="btn btn-forest px-4" onclick="openAuthModal('login')">Masuk Sekarang</button>
           </div>
         `;
-                return;
-            }
+        return;
+      }
 
-            const allLoans = DB.getLoans().filter(l => l.userId === user.id);
-            const filteredLoans = currentFilter === 'Semua'
-                ? allLoans
-                : allLoans.filter(l => l.status === currentFilter);
+      const allLoans = DB.getLoans().filter(l => l.userId === user.id);
+      const filteredLoans = currentFilter === 'Semua'
+        ? allLoans
+        : allLoans.filter(l => l.status === currentFilter);
 
-            if (filteredLoans.length === 0) {
-                container.innerHTML = `
+      if (filteredLoans.length === 0) {
+        container.innerHTML = `
           <div class="bg-white p-5 rounded-4 border text-center">
             <i class="bi bi-journal-bookmark display-4 text-muted"></i>
             <h5 class="font-serif mt-3">Tidak Ada Data Peminjaman</h5>
@@ -92,10 +91,10 @@
             <a href="index.html" class="btn btn-forest px-4">Cari Buku Sekarang</a>
           </div>
         `;
-                return;
-            }
+        return;
+      }
 
-            container.innerHTML = `
+      container.innerHTML = `
         <div class="bg-white rounded-4 border overflow-hidden shadow-sm" style="border-color: var(--border-hairline) !important;">
           <div class="table-responsive">
             <table class="table align-middle mb-0">
@@ -111,11 +110,11 @@
               </thead>
               <tbody>
                 ${filteredLoans.map(loan => {
-                const reviewCheck = getReviewEligibility(user.id, loan.bookId);
-                let actionButtons = '';
+        const reviewCheck = getReviewEligibility(user.id, loan.bookId);
+        let actionButtons = '';
 
-                if (loan.status === 'Disetujui') {
-                    actionButtons = `
+        if (loan.status === 'Disetujui') {
+          actionButtons = `
                       <div class="d-inline-flex gap-2">
                         <button class="btn btn-success btn-sm fw-semibold" onclick="openEReader(${loan.bookId})">
                           <i class="bi bi-book-half me-1"></i>Baca Buku
@@ -125,30 +124,30 @@
                         </button>
                       </div>
                     `;
-                } else if (loan.status === 'Terlambat') {
-                    actionButtons = `
+        } else if (loan.status === 'Terlambat') {
+          actionButtons = `
                       <div class="d-inline-flex align-items-center gap-2">
                         <span class="small text-danger fw-semibold"><i class="bi bi-lock-fill me-1"></i>Terkunci</span>
                         <button class="btn btn-danger btn-sm" onclick="returnBook('${loan.id}')">Kembalikan</button>
                       </div>
                     `;
-                } else if (loan.status === 'Dikembalikan') {
-                    actionButtons = `
+        } else if (loan.status === 'Dikembalikan') {
+          actionButtons = `
                       <div class="d-inline-flex align-items-center gap-2">
                         <span class="small text-muted"><i class="bi bi-lock me-1"></i>Terkunci</span>
                         ${reviewCheck.allowed
-                            ? `<a href="detail-buku.html?id=${loan.bookId}" class="btn btn-forest btn-sm"><i class="bi bi-star me-1"></i>Ulas</a>`
-                            : `<a href="detail-buku.html?id=${loan.bookId}" class="btn btn-outline-classic btn-sm">Pinjam Lagi</a>`
-                        }
+              ? `<a href="detail-buku.html?id=${loan.bookId}" class="btn btn-forest btn-sm"><i class="bi bi-star me-1"></i>Ulas</a>`
+              : `<a href="detail-buku.html?id=${loan.bookId}" class="btn btn-outline-classic btn-sm">Pinjam Lagi</a>`
+            }
                       </div>
                     `;
-                } else if (loan.status === 'Menunggu Persetujuan') {
-                    actionButtons = `<span class="small text-muted"><i class="bi bi-lock me-1"></i>Menunggu ACC Admin</span>`;
-                } else {
-                    actionButtons = `<a href="detail-buku.html?id=${loan.bookId}" class="btn btn-outline-classic btn-sm">Detail</a>`;
-                }
+        } else if (loan.status === 'Menunggu Persetujuan') {
+          actionButtons = `<span class="small text-muted"><i class="bi bi-lock me-1"></i>Menunggu ACC Admin</span>`;
+        } else {
+          actionButtons = `<a href="detail-buku.html?id=${loan.bookId}" class="btn btn-outline-classic btn-sm">Detail</a>`;
+        }
 
-                return `
+        return `
                     <tr>
                       <td class="ps-4 fw-semibold small text-muted">${loan.id}</td>
                       <td>
@@ -168,36 +167,36 @@
                       <td class="pe-4 text-end">${actionButtons}</td>
                     </tr>
                   `;
-            }).join('')}
+      }).join('')}
               </tbody>
             </table>
           </div>
         </div>
       `;
-        }
+    }
 
-        function returnBook(loanId) {
-            if (!confirm('Kembalikan buku sekarang? Setelah dikembalikan, akses baca akan otomatis dikunci kembali.')) return;
+    function returnBook(loanId) {
+      if (!confirm('Kembalikan buku sekarang? Setelah dikembalikan, akses baca akan otomatis dikunci kembali.')) return;
 
-            const loans = DB.getLoans();
-            const idx = loans.findIndex(l => l.id === loanId);
-            if (idx === -1) return;
+      const loans = DB.getLoans();
+      const idx = loans.findIndex(l => l.id === loanId);
+      if (idx === -1) return;
 
-            loans[idx].status = 'Dikembalikan';
-            loans[idx].actualReturnDate = new Date().toISOString().split('T')[0];
-            DB.saveLoans(loans);
+      loans[idx].status = 'Dikembalikan';
+      loans[idx].actualReturnDate = new Date().toISOString().split('T')[0];
+      DB.saveLoans(loans);
 
-            // Kembalikan stok lisensi buku
-            const books = DB.getBooks();
-            const bIdx = books.findIndex(b => b.id === loans[idx].bookId);
-            if (bIdx !== -1) {
-                books[bIdx].stock += 1;
-                DB.saveBooks(books);
-            }
+      // Kembalikan stok lisensi buku
+      const books = DB.getBooks();
+      const bIdx = books.findIndex(b => b.id === loans[idx].bookId);
+      if (bIdx !== -1) {
+        books[bIdx].stock += 1;
+        DB.saveBooks(books);
+      }
 
-            renderLoanHistory();
-        }
-    </script>
+      renderLoanHistory();
+    }
+  </script>
 </body>
 
 </html>

@@ -593,9 +593,6 @@ function renderAdminLayout(activeMenu, pageTitle) {
             .join("")}
         </nav>
         <div class="p-3 border-top" style="border-color: var(--border-hairline) !important;">
-          <a href="index.html" class="btn btn-outline-classic btn-sm w-100 mb-2">
-            <i class="bi bi-globe me-1"></i>Lihat Web Customer
-          </a>
           <button onclick="DB.logout()" class="btn btn-outline-danger btn-sm w-100">
             <i class="bi bi-box-arrow-right me-1"></i>Keluar
           </button>
