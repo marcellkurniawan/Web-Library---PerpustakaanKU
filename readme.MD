@@ -16,7 +16,7 @@ Tonton penjelasan alur lengkap aplikasi (sisi Customer & Admin) serta bedah kode
 ## 🌐 Live Demo
 
 Akses aplikasi secara langsung melalui GitHub Pages:
-👉 **[https://username.github.io/web-library/](https://marcellkurniawan.github.io/web-library/)**
+👉 **[https://marcellkurniawan.github.io/web-library/](https://marcellkurniawan.github.io/web-library/)**
 
 ---
 
