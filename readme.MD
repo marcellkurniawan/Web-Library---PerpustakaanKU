@@ -9,7 +9,7 @@
 Tonton penjelasan alur lengkap aplikasi (sisi Customer & Admin) serta bedah kode melalui video berikut:
 
 - **Judul Video:** Demo Final Project Workshop Desain Web : Web Library - Sistem Perpustakaan Digital dengan Fitur Peminjaman Online
-- **Tautan YouTube:** [Tonton Video Demo di YouTube](https://www.youtube.com/watch?v=LINK_VIDEO_YOUTUBE_ANDA)
+- **Tautan YouTube:** [Tonton Video Demo di YouTube](https://youtu.be/74acJrLQkdc)
 
 ---
 
